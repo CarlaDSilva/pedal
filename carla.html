@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-p="carla" data-m="osc" data-fijo="carla"><head><meta charset="utf-8"><title>Pedal</title>
+<html lang="es" data-p="carla" data-m="osc" data-fijo="carla"><head><meta charset="utf-8"><script>if(navigator.standalone===true&&/iPhone/.test(navigator.userAgent))document.documentElement.classList.add('ip')</script><title>Pedal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'self';style-src 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://api.github.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#6B1D45">
@@ -14,12 +14,14 @@
 [data-p=carla][data-m=cla]{--bg:#FDF3F7;--card:#fff;--ink:#33222B;--ink2:#7A5A68;--ln:#EBD0DB;--fr:#FFF3E3;--frT:#8A2F50;--S:#DB6B94;--Sb:#FCE6EE;--St:#98285A;--C:#7A1F4B;--Cb:#EFD9E4;--Ct:#6B1D45;--L:#9A6BB5;--Lb:#F1E7F7;--Lt:#6C3F87;--D:#6C78C4;--Db:#E6E9F8;--Dt:#3F4A96}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{height:100%;background:var(--card);-webkit-text-size-adjust:100%;touch-action:manipulation}
-body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 19px/1.42 var(--f)}
+body{height:100%;overflow:hidden;background:inherit;color:var(--ink);font:500 19px/1.42 var(--f)}
+/* iPhone instalado: si la pagina no se puede desplazar, iOS calcula mal la altura y deja una franja abajo */
+html.ip{height:auto;min-height:calc(100% + max(44px,env(safe-area-inset-top)));overscroll-behavior:none}html.ip body{height:auto;min-height:calc(100vh + max(44px,env(safe-area-inset-top)));overflow:visible}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.97)}button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 svg.i{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.3em}
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#app{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}
 header{position:relative;background:var(--bar);color:var(--barT);padding:calc(env(safe-area-inset-top) + 14px) 18px 16px;display:flex;align-items:center;gap:10px;overflow:hidden;flex:none}
 header>*{position:relative}header .bosque{position:absolute;inset:auto 0 0 0;width:100%;height:86px}
 .f1{fill:var(--f1)}.f2{fill:var(--f2)}.f3{fill:var(--f3)}
@@ -191,7 +193,7 @@ carla:{nombre:'Carla',pal:'Frutos rojos',base:2,alto:4,bar:'#6B1D45',
  ['Cómo te vas a sentir: semana 1',[{p:'Es lo más probable, no una promesa. Cada cuerpo va a su ritmo.'},{d:[['Día 1 de bici','Calentar se hace fácil. En los ratos al 3 notas calor en los muslos y respiras más fuerte, pero puedes hablar. Al bajar, piernas cansadas y cabeza despejada.'],['Primer descanso','Puede haber agujetas en muslos y glúteos. Suelen notarse más entre 1 y 2 días después.'],['Día 2 de bici','Los primeros minutos cuestan; luego las piernas se sueltan. El sillín puede molestar todavía.'],['Segundo descanso','Menos agujetas que la primera vez. Puede que tengas más sueño por la noche.'],['Día 3 de bici','El mismo entreno se hace más corto. Es cuando apetece subir de nivel: no lo hagas.'],['Día 4 de bici','Los primeros dos días seguidos. Empiezas con las piernas algo pesadas y se pasa al calentar.'],['Último descanso','Quizá estés más cansada que la semana pasada, y con más hambre. Es el esfuerzo nuevo.']]},{f:'Que cueste no significa que vaya mal. Significa que ha empezado.'}]],
  ['Cómo te vas a sentir: semanas 2 a 12',[{d:[['Semana 2','Casi sin agujetas. Se acaba la novedad: es la semana en la que más apetece dejarlo.'],['Semanas 3 y 4','El nivel 4 quema en los muslos y se pasa al volver al 3. <b>Energía</b>: menos bajón por la tarde. <b>Sueño</b>: puede que te duermas antes.'],['Semana 5','El quinto día se nota. Vuelve algo de cansancio y se pasa en unos días.'],['Semanas 6 y 7','<b>Cuestas</b>: subes con menos esfuerzo y recuperas antes el aire. En los largos puede cansarse la postura antes que las piernas.'],['Semana 8','Te sobra energía y parece demasiado fácil. Es justo lo que se busca.'],['Semanas 9 y 10','El nivel 3 ya es cómodo. Muslos más firmes al tacto. <b>Ánimo</b>: mejor después de cada sesión.'],['Semanas 11 y 12','Una hora deja de imponer. Las piernas pueden pesarte menos por la noche.'],['Los días antes de la regla','El mismo nivel puede costarte más. No vas para atrás.'],['Lo que no va a cambiar','El glúteo gana firmeza, pero apenas volumen. La celulitis cambia poco.']]},{f:'Lo que repites es lo que cambia.'}]]]}};
 /* ---------- APP ---------- */
-const VER='1.2';
+const VER='1.3';
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('pedal_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pedal_'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('pedal_'+k)}catch(e){}}};
 const I=(p,x)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${x||''}>${p}</svg>`;
@@ -204,7 +206,7 @@ let P,D,A,S,cfg,tab='hoy',run=null,cuesta=null,tick=null,recarga=false;
 const qp=document.documentElement.dataset.fijo;
 /* iPhone instalado: a veces la zona util acaba antes que la pantalla. Esa franja ya deja sitio a la barra de inicio, asi que no se suma otro margen */
 function alto(){if(navigator.standalone!==true||!/iPhone/.test(navigator.userAgent))return;const v=innerWidth<innerHeight,h=v?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),u=$('#app').getBoundingClientRect().height;document.documentElement.style.setProperty('--sb',h-u>=20?'0px':'env(safe-area-inset-bottom)')}
-alto();addEventListener('resize',alto);addEventListener('orientationchange',()=>setTimeout(alto,250));
+alto();addEventListener('resize',alto);addEventListener('load',()=>{if(document.documentElement.classList.contains('ip')){scrollTo(0,1);scrollTo(0,0)}[60,400,1200].forEach(t=>setTimeout(alto,t))});addEventListener('orientationchange',()=>setTimeout(alto,250));
 const pal=()=>D.pal,version=()=>VER+' · '+pal();
 const ahora=()=>Date.now(),hoy=()=>dia(ahora());
 const fFecha=t=>new Date(t).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}),fHora=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
