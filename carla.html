@@ -246,7 +246,7 @@ carla:{nombre:'Carla',pal:'Frutos rojos',base:2,alto:4,bar:'#6B1D45',
  ['Cómo te vas a sentir: semana 1',[{p:'Es lo más probable, no una promesa. Cada cuerpo va a su ritmo.'},{d:[['Día 1 de bici','Calentar se hace fácil. En los ratos al 3 notas calor en los muslos y respiras más fuerte, pero puedes hablar. Al bajar, piernas cansadas y cabeza despejada.'],['Primer descanso','Puede haber agujetas en muslos y glúteos. Suelen notarse más entre 1 y 2 días después.'],['Día 2 de bici','Los primeros minutos cuestan; luego las piernas se sueltan. El sillín puede molestar todavía.'],['Segundo descanso','Menos agujetas que la primera vez. Puede que tengas más sueño por la noche.'],['Día 3 de bici','El mismo entreno se hace más corto. Es cuando apetece subir de nivel: no lo hagas.'],['Día 4 de bici','Los primeros dos días seguidos. Empiezas con las piernas algo pesadas y se pasa al calentar.'],['Último descanso','Quizá estés más cansada que la semana pasada, y con más hambre. Es el esfuerzo nuevo.']]},{f:'Que cueste no significa que vaya mal. Significa que ha empezado.'}]],
  ['Cómo te vas a sentir: semanas 2 a 12',[{d:[['Semana 2','Casi sin agujetas. Se acaba la novedad: es la semana en la que más apetece dejarlo.'],['Semanas 3 y 4','El nivel 4 quema en los muslos y se pasa al volver al 3. <b>Energía</b>: menos bajón por la tarde. <b>Sueño</b>: puede que te duermas antes.'],['Semana 5','El quinto día se nota. Vuelve algo de cansancio y se pasa en unos días.'],['Semanas 6 y 7','<b>Cuestas</b>: subes con menos esfuerzo y recuperas antes el aire. En los largos puede cansarse la postura antes que las piernas.'],['Semana 8','Te sobra energía y parece demasiado fácil. Es justo lo que se busca.'],['Semanas 9 y 10','El nivel 3 ya es cómodo. Muslos más firmes al tacto. <b>Ánimo</b>: mejor después de cada sesión.'],['Semanas 11 y 12','Una hora deja de imponer. Las piernas pueden pesarte menos por la noche.'],['Los días antes de la regla','El mismo nivel puede costarte más. No vas para atrás.'],['Lo que no va a cambiar','El glúteo gana firmeza, pero apenas volumen. La celulitis cambia poco.']]},{f:'Lo que repites es lo que cambia.'}]]]}};
 /* ---------- APP ---------- */
-const VER='1.13';
+const VER='1.14';
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('pedal_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pedal_'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('pedal_'+k)}catch(e){}}};
 const I=(p,x)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${x||''}>${p}</svg>`;
@@ -354,21 +354,25 @@ function duerme(){fondo.para();try{bloq&&bloq.release()}catch(e){}bloq=null}
 const AV='https://pedal-avisos.carlita.workers.dev';
 const avisos={s:null,clave:null,fuera:false,
  puede(){return'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window},
- async lee(){if(!this.puede())return;try{const r=await navigator.serviceWorker.ready;this.r=r;this.s=await r.pushManager.getSubscription()}catch(e){}},
+ async lee(){if(!this.puede())return;try{const r=await navigator.serviceWorker.ready;this.r=r;const x=await r.pushManager.getSubscription(),g=LS.get('aviso',null);/* el iPhone a veces devuelve null al reabrir aunque siga activa: vale la direccion guardada */this.s=x||(g&&Notification.permission==='granted'?{endpoint:g}:null);if(x)LS.set('aviso',x.endpoint)}catch(e){}},
  si(){return cfg.fuera==='avisos'&&!!this.s},
  async pide(){try{const r=await topa(fetch(AV+'/clave'),8000);if(r&&r.ok)this.clave=(await r.text()).trim()}catch(e){}return this.clave},
  async activa(){if(!this.puede())throw Error('Este móvil no admite avisos. En iPhone hace falta iOS 16.4 y abrir Pedal desde su icono.');if(!this.clave&&!await this.pide())throw Error('El servidor de avisos no responde. Mira que esté publicado y que haya internet.');
   if(await Notification.requestPermission()!=='granted')throw Error('Los avisos están bloqueados. Actívalos en los ajustes del móvil, en Pedal.');
   const r=this.r=await navigator.serviceWorker.ready,k=Uint8Array.from(atob(this.clave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let s=await r.pushManager.getSubscription();
   if(s){const v=s.options&&s.options.applicationServerKey&&new Uint8Array(s.options.applicationServerKey);if(v&&(v.length!==k.length||v.some((x,i)=>x!==k[i]))){await s.unsubscribe();s=null}}
-  this.s=s||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})},
+  this.s=s||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});LS.set('aviso',this.s.endpoint)},
  lista(){const l=[],el=trans(),t0=ahora();let a=0;run.segs.forEach((x,k)=>{if(a>el){const t=frase(k),f=t.replace('Muy bien. ','').replace(' No te bajes de golpe.',''),z=x.k==='n'?pozo(x,k,true):null;l.push({t:t0+(a-el)*1000,a:f,b:x.k==='a'?'No te bajes de golpe.':z?z[Math.floor(Math.random()*z.length)]:''})}a+=x.m*60});l.push({t:t0+(a-el)*1000,a:'¡Terminado!',b:run.desp?'Abre Pedal para guardarlo.':'Abre Pedal y apunta los km.'});return l},
  async pon(l){this.l=l;try{await(await caches.open('avisos-pedal')).put('plan-avisos',new Response(JSON.stringify({u:P+'.html',i:P,l})))}catch(e){}},
  anota(){if(this.si()&&run&&run.t0&&!document.hidden)this.pon(this.lista())},
- manda(en){const c=JSON.stringify({s:this.s.endpoint,n:Date.now(),en});try{if(navigator.sendBeacon&&navigator.sendBeacon(AV+'/plan',c))return}catch(e){}fetch(AV+'/plan',{method:'POST',body:c,keepalive:true}).catch(()=>{})},
+ /* con fetch el servidor sabe siempre de que pagina viene; sendBeacon, solo si fetch falla al momento */
+ llama(r,o){return fetch(AV+r,{method:'POST',body:JSON.stringify(Object.assign({s:this.s.endpoint},o)),keepalive:true,mode:'cors',credentials:'omit',referrerPolicy:'origin'})},
+ manda(en){const o={n:Date.now(),en};let p;try{p=this.llama('/plan',o)}catch(e){try{navigator.sendBeacon(AV+'/plan',JSON.stringify(Object.assign({s:this.s.endpoint},o)))}catch(x){}return Promise.resolve(null)}return p.catch(()=>null)},
  sale(){if(!this.si()||!run||!run.t0)return;const l=this.lista();this.pon(l);const n=ahora();this.manda(l.map(x=>Math.max(0,Math.round((x.t-n)/1000))));this.fuera=true},
  vuelve(){if(this.s&&this.fuera){this.fuera=false;this.manda([])}if(this.r&&this.r.getNotifications)this.r.getNotifications().then(l=>l.forEach(x=>x.close())).catch(()=>{})},
- async prueba(){await this.pon([{t:ahora()+8000,a:'Sube al '+D.alto+'. Un minuto.',b:'Así te avisará cuando salgas.'}]);this.manda([8])}};
+ /* cuenta paso a paso lo que va pasando, para saber donde falla */
+ async prueba(di){di('Enviando al servidor...');await this.pon([{t:ahora()+8000,a:'Sube al '+D.alto+'. Un minuto.',b:'Así te avisará cuando salgas.'}]);const r=await this.manda([8]);if(!r)return di('No se ha podido hablar con el servidor. Mira que haya internet.');if(!r.ok)return di('El servidor no lo acepta: '+r.status+' '+(await r.text()).slice(0,60));
+  di('El servidor lo tiene. Sal de la app o bloquea el móvil: llega en unos 8 segundos.');for(let i=0;i<8;i++){await new Promise(z=>setTimeout(z,i?2500:9000));try{const x=await(await this.llama('/estado')).json();if(x&&(x.st===404||x.st===410)){LS.del('aviso');if(this.s.unsubscribe)await this.s.unsubscribe().catch(()=>{});this.s=null;return di('Este móvil ya no tenía los avisos activos. Toca «Notificaciones» otra vez.')}if(x)return di(x.st>=200&&x.st<300?'Enviado y aceptado. Si no lo has visto, el fallo está en el móvil.':'El servicio de avisos del móvil lo ha rechazado: '+x.st+' '+x.d)}catch(e){}}di('El servidor no ha llegado a enviarlo.')}};
 
 /* ----- hoja inferior ----- */
 function hoja(h,alCerrar){cierra();const v=document.createElement('div');v.className='velo';v.id='velo';v.innerHTML=`<div class="hoja" role="dialog" aria-modal="true">${h}</div>`;v.addEventListener('click',e=>{if(e.target===v||e.target.closest('[data-x]')){cierra();alCerrar&&alCerrar()}});document.body.appendChild(v);return v.firstChild}
@@ -569,7 +573,7 @@ function ajustes(){const c=nube.c(),h=hoja(cab('Ajustes')+tg('voz','Voz')+`<div 
  h.addEventListener('click',async e=>{const t=e.target.closest('[data-t]');if(t){const k=t.dataset.t;cfg[k]=!cfg[k];if(k==='osc'){cfg.tema=cfg.osc?'osc':'cla';document.documentElement.dataset.m=cfg.tema}guardaCfg();if(k==='silen')modoAudio();return t.setAttribute('aria-checked',!!cfg[k])}
   const fu=e.target.closest('[data-fu]');if(fu){const k=fu.dataset.fu;if(k==='avisos'){pf('Activando...');try{await avisos.activa()}catch(x){return pf(x.message)}}cfg.fuera=k;guardaCfg();if(k!=='voz')fondo.para();return pf()}
   const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j;
-  if(j==='avprueba'){avisos.prueba();return toast('Sal de la app: llega en unos 8 segundos.')}
+  if(j==='avprueba'){return avisos.prueba(pf)}
   if(j==='prueba'){abreAudio();pi(880,.18);pi(1175,.3,.2);vib(200);xi.carga().then(()=>setTimeout(muestra,500))}
   else if(j==='conecta')conectar();else if(j==='desco'){LS.del('nube_'+P);nube.estado='no';nube.pinta();ajustes()}else if(j==='sincro'){try{await nube.sincro(true);toast('Guardado en la nube')}catch(x){toast(x.message)}}
   else if(j==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='pedal-'+P+'-'+hoy()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
