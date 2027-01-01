@@ -1,5 +1,5 @@
-/* Pedal 1.29: al subir una version nueva, cambia V y se borra lo viejo solo */
-const V='pedal-1.29-f4a40888';
+/* Pedal 1.30: al subir una version nueva, cambia V y se borra lo viejo solo */
+const V='pedal-1.30-380c0cb1';
 const F=["./", "index.html", "mama.html", "carla.html", "mama.webmanifest", "carla.webmanifest", "icono-mama-180.png", "icono-mama-192.png", "icono-mama-512.png", "icono-carla-180.png", "icono-carla-192.png", "icono-carla-512.png"];
 /* la voz va aparte: no se vuelve a descargar en cada version */
 const X='pedal-ximena-6';
